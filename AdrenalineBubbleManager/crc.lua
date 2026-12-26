@@ -59,7 +59,7 @@ __ADR_SIGNATURE_ISAGE_802 = {
 __ADR_SIGNATURE_ISAGECOMPAT = {
 	["adrbubblebooter.suprx"]   = 0x02C3104E,
 	["adrenaline_kernel.skprx"] = 0x373BD9D6,
-	["adrenaline_user.suprx"]   = 0x6C4B9257,
+	["adrenaline_user.suprx"]   = 0xA046AD91,
 	["adrenaline_vsh.suprx"]    = 0x2A23114D,
 	["bootconv.suprx"]          = 0x84BF1418,
 }
@@ -88,7 +88,7 @@ __ADR_KNOWN_THEFLOW_CORE = {
 
 __ADR_KNOWN_ISAGE_CORE = {
 	["adrenaline_kernel.skprx"] = { 0x3B998F83, 0x373BD9D6 },
-	["adrenaline_user.suprx"]   = { 0xEDDF100E, 0xCB75A035, 0x6C4B9257 },
+	["adrenaline_user.suprx"]   = { 0xEDDF100E, 0xCB75A035, 0x6C4B9257, 0xA046AD91 },
 	["adrenaline_vsh.suprx"]    = { 0xCAE14C01, 0x2A23114D },
 }
 
