@@ -353,7 +353,15 @@ if game.exists("PSPEMUCFW") and files.exists(ADRENALINE) and
 				if back2 then back2:blit(0,0) end
 				screen.flip()
 				if verified then
-					os.dialog(ADRBBOTER_INSTALLED)
+					local family_label = "Unknown"
+					if ADRENALINE_FAMILY == "theflow" then
+						family_label = "Adrenaline v7"
+					elseif ADRENALINE_FAMILY == "isage" then
+						family_label = "isage 8.0.2"
+					elseif ADRENALINE_FAMILY == "isage-8.1.0" then
+						family_label = "isage 8.1.0"
+					end
+					os.dialog(string.format(ADRBBOTER_INSTALLED, family_label))
 				else
 					os.dialog(ADRENALINE_UNSUPPORTED)
 					oncopy = false

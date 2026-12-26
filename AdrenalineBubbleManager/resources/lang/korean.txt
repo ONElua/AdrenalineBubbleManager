@@ -2,7 +2,7 @@
 
 --script.lua
 UNSAFE_MODE =					"이 홈브류에는 안전하지 않은 모드가 필요합니다 !!!"
-ADRBBOTER_INSTALLED = 			"아드레날린버블부스터 플러그인이 설치되었습니다... \nPS 비타를 다시 시작해야 합니다... :)"
+ADRBBOTER_INSTALLED = 			"아드레날린버블부스터 플러그인 (%s) 이 설치되었습니다...\nPS 비타를 다시 시작해야 합니다... :)"
 ADRENALINE_LAUNCH_FIRST =		"재시작 후 Adrenaline을 다시 열어\n\n변경 사항을 적용하세요."
 ADRENALINE_NOT_INSTALLED =		"아드레날린이 설치되지 않았습니다..."
 ADRENALINE_UNSUPPORTED =		"이 Adrenaline 모듈 세트는 지원되지 않습니다.\n모듈이 변경되지 않았습니다."
@@ -207,3 +207,6 @@ STRINGS_UPDATER_SIZE = 			"크기: "
 STRINGS_UPDATER_WRITTEN = 		"기록됨: "
 STRINGS_UPDATER_SPEED = 		"속도: "
 STRINGS_UPDATER_PERCENT = 		"진행률: "
+
+STRINGS_PIC0_OVERLAY = "PIC0를 PIC1 위에 겹치기"
+STRINGS_DESC_PIC0_OVERLAY = "버블 생성 시 게임의 PIC0 이미지를 PIC1 위에 배치"

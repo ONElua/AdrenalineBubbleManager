@@ -2,7 +2,7 @@
 
 --script.lua
 UNSAFE_MODE =					"MODO UNSAFE es requerido para usar este Homebrew !!!"
-ADRBBOTER_INSTALLED =			"El plugin AdrBubbleBooter ha sido instalado... \nNecesitamos reiniciar tu PSVita... :)"
+ADRBBOTER_INSTALLED = 			"El plugin AdrBubbleBooter (%s) ha sido instalado...\nNecesitamos reiniciar tu PSVita... :)"
 ADRENALINE_LAUNCH_FIRST =		"Tras el reinicio, debes abrir Adrenaline otra vez\n\npara aplicar los cambios."
 ADRENALINE_NOT_INSTALLED =		"Adrenaline v7 no instalada..."
 ADRENALINE_UNSUPPORTED =		"Este conjunto de módulos de Adrenaline no es compatible.\nNo se modificaron los módulos."
@@ -207,3 +207,6 @@ STRINGS_UPDATER_SIZE = 			"Tamaño: "
 STRINGS_UPDATER_WRITTEN = 		"Escrito: "
 STRINGS_UPDATER_SPEED = 		"Velocidad: "
 STRINGS_UPDATER_PERCENT = 		"Porcentaje: "
+
+STRINGS_PIC0_OVERLAY = "Superponer PIC0 sobre PIC1"
+STRINGS_DESC_PIC0_OVERLAY = "Colocar la imagen PIC0 del juego encima de PIC1 al crear burbujas"

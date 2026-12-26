@@ -2,7 +2,7 @@
 
 --script.lua
 UNSAFE_MODE =					"此软件需要开启不安全模式(unsafe mode)!!!"
-ADRBBOTER_INSTALLED =			"AdrBubbleBooter 插件已安装... \n需要重启PSVita... :)"
+ADRBBOTER_INSTALLED = 			"AdrBubbleBooter (%s) 插件已安装...\n需要重启PSVita... :)"
 ADRENALINE_LAUNCH_FIRST =		"重启后请再次打开 Adrenaline\n\n以应用更改。"
 ADRENALINE_NOT_INSTALLED =		"Adrenaline v7 尚未安装..."
 ADRENALINE_UNSUPPORTED =		"不支持此 Adrenaline 模块组合。\n未更改任何模块。"
@@ -207,3 +207,6 @@ STRINGS_UPDATER_SIZE = 			"大小: "
 STRINGS_UPDATER_WRITTEN = 		"已写入: "
 STRINGS_UPDATER_SPEED = 		"速度: "
 STRINGS_UPDATER_PERCENT = 		"百分比: "
+
+STRINGS_PIC0_OVERLAY = "将 PIC0 叠加到 PIC1 上"
+STRINGS_DESC_PIC0_OVERLAY = "创建气泡时将游戏的 PIC0 图像放在 PIC1 上方"

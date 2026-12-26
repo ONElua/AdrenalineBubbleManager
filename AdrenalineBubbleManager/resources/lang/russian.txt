@@ -2,7 +2,7 @@
 
 --script.lua
 UNSAFE_MODE =        			"Необходимо активировать UNSAFE MODE для Homebrew!!!"
-ADRBBOTER_INSTALLED =       	"Плагин AdrBubbleBooter установлен. \nТребуется выполнить перезагрузку PS Vita... :)"
+ADRBBOTER_INSTALLED = 			"Плагин AdrBubbleBooter (%s) установлен.\nТребуется выполнить перезагрузку PS Vita... :)"
 ADRENALINE_LAUNCH_FIRST =		"После перезагрузки снова откройте Adrenaline,\n\nчтобы применить изменения."
 ADRENALINE_NOT_INSTALLED =  	"Adrenaline v7 не обнаружен..."
 ADRENALINE_UNSUPPORTED =		"Этот набор модулей Adrenaline не поддерживается.\nМодули не были изменены."
@@ -207,3 +207,6 @@ STRINGS_UPDATER_SIZE = 			"Размер: "
 STRINGS_UPDATER_WRITTEN = 		"Записано: "
 STRINGS_UPDATER_SPEED = 		"Скорость: "
 STRINGS_UPDATER_PERCENT = 		"Процент: "
+
+STRINGS_PIC0_OVERLAY = "Наложить PIC0 на PIC1"
+STRINGS_DESC_PIC0_OVERLAY = "Поместить изображение PIC0 игры поверх PIC1 при создании пузырей"

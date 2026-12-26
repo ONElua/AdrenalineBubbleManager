@@ -2,7 +2,7 @@
 
 --script.lua
 UNSAFE_MODE =					"Cet homebrew requiert que le mode UNSAFE soit activé!!!"
-ADRBBOTER_INSTALLED =			"Le plugin AdrBubbleBooter a été installé... \nUn redémarrage est requis..."
+ADRBBOTER_INSTALLED = 			"Le plugin AdrBubbleBooter (%s) a été installé...\nUn redémarrage est requis..."
 ADRENALINE_LAUNCH_FIRST =		"Après le redémarrage, vous devez rouvrir Adrenaline\n\npour appliquer les changements."
 ADRENALINE_NOT_INSTALLED =		"Adrenaline v7 n'a pas été installé..."
 ADRENALINE_UNSUPPORTED =		"Ce jeu de modules Adrenaline n'est pas pris en charge.\nAucun module n'a été modifié."
@@ -207,3 +207,6 @@ STRINGS_UPDATER_SIZE = 			"Taille : "
 STRINGS_UPDATER_WRITTEN = 		"Écrit : "
 STRINGS_UPDATER_SPEED = 		"Vitesse : "
 STRINGS_UPDATER_PERCENT = 		"Pourcentage : "
+
+STRINGS_PIC0_OVERLAY = "Superposer PIC0 sur PIC1"
+STRINGS_DESC_PIC0_OVERLAY = "Placer l'image PIC0 du jeu au-dessus de PIC1 lors de la création des bulles"
