@@ -113,12 +113,14 @@ __8PNG = tonumber(ini.read(__PATHINI,"convert","8bits","1"))
 __TITLE = tonumber(ini.read(__PATHINI,"title","title","0"))
 __TITLEID = tonumber(ini.read(__PATHINI,"gameid","titleid","0"))
 __TEMPLATE = tonumber(ini.read(__PATHINI,"template","style","0"))
+__PIC0_OVERLAY = tonumber(ini.read(__PATHINI,"pic0","overlay","0"))
 
 __SORT = math.minmax(__SORT, 1, #sort_mode)
 _sort,sort_type = __SORT, sort_games[__SORT]
 _color = __COLOR
 _lang = __LANG_CUSTOM
 if __CHECKADR == 1 then _adr = STRINGS_OPTION_MSG_YES else _adr = STRINGS_OPTION_MSG_NO end
+if __PIC0_OVERLAY == 1 then _pic0 = STRINGS_OPTION_MSG_YES else _pic0 = STRINGS_OPTION_MSG_NO end
 if __UPDATE == 1 then _update = STRINGS_OPTION_MSG_YES else _update = STRINGS_OPTION_MSG_NO end
 if __SET == 0 then setpack = STRINGS_OPTION_MSG_NO else setpack = STRINGS_PSP_PSX_BUBBLES end
 if __8PNG == 1 then _png = STRINGS_OPTION_MSG_YES else _png = STRINGS_OPTION_MSG_NO end

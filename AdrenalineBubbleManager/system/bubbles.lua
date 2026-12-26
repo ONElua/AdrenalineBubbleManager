@@ -238,7 +238,30 @@ function bubbles.install(src)
 	else
 		if timg then
 			timg:reset()
-			image.save(timg:copyscale(960,544), work_dir.."sce_sys/pic0.png", 1)
+			-- Overlay PIC0 on top of PIC1 when the Extra Settings option is enabled
+			-- Only used if the game has a valid PIC0 image (width and height > 0)
+			local pic0 = nil
+			if __PIC0_OVERLAY == 1 then
+				pic0 = game.getpic0(src.path)
+			end
+			if pic0 and pic0:getrealw() > 0 and pic0:getrealh() > 0 then
+				local combined = image.new(960, 544)
+				if combined then
+					local bg = timg:copyscale(960, 544)
+					combined:blit(0, 0, bg)
+					local overlay = pic0:copyscale(960, 544)
+					combined:blit(0, 0, overlay)
+					image.save(combined, work_dir.."sce_sys/pic0.png", 1)
+					combined = nil
+					overlay = nil
+					bg = nil
+				else
+					image.save(timg:copyscale(960, 544), work_dir.."sce_sys/pic0.png", 1)
+				end
+				pic0 = nil
+			else
+				image.save(timg:copyscale(960, 544), work_dir.."sce_sys/pic0.png", 1)
+			end
 			files.copy(work_dir.."sce_sys/pic0.png", work_dir.."sce_sys/livearea/contents")
 			files.rename(work_dir.."/sce_sys/livearea/contents/pic0.png","bg0.png")
 		else
