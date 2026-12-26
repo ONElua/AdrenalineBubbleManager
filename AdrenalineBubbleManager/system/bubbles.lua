@@ -12,6 +12,23 @@ bubbles = {}
 bubbles.len, dels, total_empty = 0,0,0
 local crono2, click = timer.new(), false -- Timer and Oldstate to click actions.
 
+
+-- Read full title from PARAM.SFO (TITLE field at offset 0x2FC, max 128 bytes)
+local function readSfoTitle(sfo_path)
+	local fp = io.open(sfo_path, "rb")
+	if not fp then return nil end
+	fp:seek("set", 0x2FC)
+	local title = fp:read(128)
+	fp:close()
+	if title then
+		-- Remove null terminator and trailing garbage
+		title = title:match("^[^%z]+") or ""
+		title = title:gsub("%s+$", "")
+		if #title > 0 then return title end
+	end
+	return nil
+end
+
 function bubbles.scan()
 
 	--id, type, version, dev, path, title
@@ -29,7 +46,7 @@ function bubbles.scan()
 				boot = list[i].path.."/data/boot.bin",								-- Path to the boot.bin
 				imgp = "ur0:appmeta/"..list[i].id.."/icon0.png",					-- Path to icon0 of the game.
 				bg0  = "ur0:appmeta/"..list[i].id.."/livearea/contents/bg0.png",	-- Path to bg0 of the game.
-				title =	list[i].title,												-- TITLEID of the game.
+				title =	readSfoTitle(list[i].path.."/sce_sys/PARAM.SFO") or list[i].title,	-- Full title from SFO
 				delete = false,
 			}
 
@@ -245,19 +262,119 @@ function bubbles.install(src)
 				pic0 = game.getpic0(src.path)
 			end
 			if pic0 and pic0:getrealw() > 0 and pic0:getrealh() > 0 then
-				local combined = image.new(960, 544)
-				if combined then
-					local bg = timg:copyscale(960, 544)
-					combined:blit(0, 0, bg)
-					local overlay = pic0:copyscale(960, 544)
-					combined:blit(0, 0, overlay)
-					image.save(combined, work_dir.."sce_sys/pic0.png", 1)
-					combined = nil
+				-- Interactive PIC0 positioning screen
+				local bg = timg:copyscale(960, 544)
+				local base_w, base_h = pic0:getrealw(), pic0:getrealh()
+				local scale = 0.5
+				local ox, oy = 480, 272
+				local confirmed = false
+				local cancelled = false
+				local last_scale = 0
+				local overlay = nil
+				
+				while not confirmed and not cancelled do
+					buttons.read()
+					touch.read()
+					
+					local nw = math.abs(math.floor(base_w * scale))
+					local nh = math.abs(math.floor(base_h * scale))
+					if nw < 32 then nw = 32 end
+					if nh < 32 then nh = 32 end
+					if nw > 1600 then nw = 1600 end
+					if nh > 900 then nh = 900 end
+					
+					-- Only recreate overlay when scale changes
+					if scale ~= last_scale then
+						overlay = nil
+						overlay = pic0:copyscale(nw, nh)
+						last_scale = scale
+					end
+					
+					-- Draw
+					if back2 then back2:blit(0,0) end
+					bg:blit(0, 0)
+					if overlay then
+						overlay:center()
+						overlay:blit(ox, oy)
+					end
+					
+					draw.fillrect(0,0,960,30, color.shine)
+					local ok_sym = accept_x == 1 and SYMBOL_CROSS or SYMBOL_CIRCLE
+					local cancel_sym = accept_x == 1 and SYMBOL_CIRCLE or SYMBOL_CROSS
+					screen.print(10,10,STRINGS_PIC0_MOVE.."  "..STRINGS_PIC0_ZOOM.."  "..ok_sym..":"..STRINGS_PIC0_OK.."  "..cancel_sym..":"..STRINGS_PIC0_CANCEL,1,color.white,color.blue,__ALEFT)
+					screen.flip()
+					
+					-- Controls
+					local move = 8
+					if buttons.analoglx < -60 then ox = ox - move end
+					if buttons.analoglx > 60 then ox = ox + move end
+					if buttons.analogly < -60 then oy = oy - move end
+					if buttons.analogly > 60 then oy = oy + move end
+					-- Keep at least 50px of PIC0 on screen
+					local margin = 50
+					if ox < margin then ox = margin end
+					if ox > 960 - margin then ox = 960 - margin end
+					if oy < margin then oy = margin end
+					if oy > 544 - margin then oy = 544 - margin end
+					if buttons.held.l then scale = scale - 0.02 end
+					if buttons.held.r then scale = scale + 0.02 end
+					if scale < 0.1 then scale = 0.1 end
+					if scale > 2.5 then scale = 2.5 end
+					
+					-- Touch: 1 finger = move PIC0
+					if touch.front.count == 1 and touch.front[1].held then
+						ox = touch.front[1].x
+						oy = touch.front[1].y
+						local margin = 50
+						if ox < margin then ox = margin end
+						if ox > 960 - margin then ox = 960 - margin end
+						if oy < margin then oy = margin end
+						if oy > 544 - margin then oy = 544 - margin end
+					end
+					
+					if buttons.accept then confirmed = true end
+					if buttons.cancel then cancelled = true end
+					
+					os.delay(16)
+				end
+				
+				if confirmed then
+					if back2 then back2:blit(0,0) end
+					draw.fillrect(0,0,960,30, color.shine)
+					screen.print(10,10,STRINGS_CONVERTING)
+					screen.flip()
+					-- Overlay PIC0 on PIC1 (respect transparency)
+					local nw = math.floor(base_w * scale)
+					local nh = math.floor(base_h * scale)
+					local overlay = pic0:copyscale(nw, nh)
+					local result = bg:copy()
+					local px = math.floor(ox - nw/2)
+					local py = math.floor(oy - nh/2)
+					for y=0,nh-1 do
+						for x=0,nw-1 do
+							local dx, dy = px+x, py+y
+							if dx >= 0 and dx < 960 and dy >= 0 and dy < 544 then
+								local c = overlay:pixel(x, y)
+								local a = c:a()
+								-- Only copy if pixel has opacity (alpha > 10)
+								if a > 10 then
+									result:pixel(dx, dy, c)
+								end
+							end
+						end
+					end
+					image.save(result, work_dir.."sce_sys/pic0.png", 1)
+					result = nil
 					overlay = nil
-					bg = nil
 				else
+					if back2 then back2:blit(0,0) end
+					draw.fillrect(0,0,960,30, color.shine)
+					screen.print(10,10,STRINGS_PIC0_OMITTED)
+					screen.flip()
+					os.delay(800)
 					image.save(timg:copyscale(960, 544), work_dir.."sce_sys/pic0.png", 1)
 				end
+				bg = nil
 				pic0 = nil
 			else
 				image.save(timg:copyscale(960, 544), work_dir.."sce_sys/pic0.png", 1)
@@ -820,10 +937,23 @@ function bubbles.settings()
 							for i=bubbles.len,1,-1 do
 								if bubbles.list[i].delete then
 									if vbuff then vbuff:blit(0,0) end
-										draw.fillrect(80, 274, 800, 9, color.shine:a(125))--890
-										draw.fillrect(80, 274, ( (tmp-c) * 800 )/tmp, 9, color.new(0,255,0))
-										draw.circle(80,278,8,color.new(0,255,0),30)
-										draw.circle(876,278,8,color.new(0,255,0),30)
+									-- Progress box
+									local box_w, box_h = 700, 100
+									local box_x = (960 - box_w) / 2
+									local box_y = 210
+									draw.fillrect(box_x, box_y, box_w, box_h, color.new(105,105,105,230))
+									draw.rect(box_x, box_y, box_w, box_h, color.white)
+									-- Bubble name
+									screen.print(480, box_y + 15, STRINGS_DELETING..bubbles.list[i].id, 1, color.white, color.blue, __ACENTER)
+									-- Progress bar (centered)
+									local bar_w = 500
+									local bar_x = (960 - bar_w) / 2
+									local bar_y = box_y + 45
+									local progress = ((c + 1) / tmp) * bar_w
+									draw.fillrect(bar_x, bar_y, bar_w, 16, color.shine:a(125))
+									draw.fillrect(bar_x, bar_y, progress, 16, color.new(0,255,0))
+									-- Counter
+									screen.print(480, bar_y + 25, (c+1).."/"..tmp, 1, color.white, color.black, __ACENTER)
 									screen.flip()
 									buttons.homepopup(0)
 									game.delete(bubbles.list[i].id)
@@ -1079,19 +1209,22 @@ function bubbles.edit(obj, simg)
 		if back2 then back2:blit(0,0) end
 		if snow then stars.render() end
 
-		draw.fillrect(0,0,960,30, 0x64545353) --UP
-		screen.print(480,5, BUBBLES_RE_EDIT, 1, color.white, color.blue, __ACENTER)
-		screen.print(950,5, BUBBLES_COUNT.." "..scrids.maxim, 1, color.red, color.gray, __ARIGHT)
+		-- Modern header
+		draw.fillrect(0,0,960,35, color.shine)
+		screen.print(480,8, BUBBLES_RE_EDIT, 1, color.white, color.blue, __ACENTER)
+		screen.print(950,8, BUBBLES_COUNT.." "..scrids.maxim, 1, color.yellow, color.gray, __ARIGHT)
 
 		if scrids.maxim > 0 then
 
-			screen.print(15,35, newpath, 1, color.white,color.blue)
-			local y = 75
+			-- Path bar
+			draw.fillrect(0,35,960,25, color.new(80,80,80,200))
+			screen.print(15,38, newpath, 1, color.white,color.blue)
+			local y = 78
 			for i=scrids.ini, scrids.lim do
 
 				if i == scrids.sel then
-					if not inside then draw.fillrect(14,y-3,936,25,color.green:a(100))
-					else draw.fillrect(14,y-3,682,25,color.green:a(100)) end
+					if not inside then draw.fillrect(10,y-6,710,28,color.shine:a(80))
+					else draw.fillrect(10,y-6,680,28,color.shine:a(80)) end
 				end
 				screen.print(20,y,tmp[i].name,1.0,color.white,color.blue,__ALEFT)
 
@@ -1099,47 +1232,128 @@ function bubbles.edit(obj, simg)
 			end
 
 			--Bar Scroll
-			local ybar, h = 70, (maximset*32)-2
+			local ybar, h = 74, (maximset*32)-2
 			draw.fillrect(3, ybar-2, 8, h, color.shine)
-			--if scrids.maxim >= maximset then -- Draw Scroll Bar
-				local pos_height = math.max(h/scrids.maxim, maximset)
-				draw.fillrect(3, ybar-2 + ((h-pos_height)/(scrids.maxim-1))*(scrids.sel-1), 8, pos_height, color.new(0,255,0))
-			--end
+			local pos_height = math.max(h/scrids.maxim, maximset)
+			draw.fillrect(3, ybar-2 + ((h-pos_height)/(scrids.maxim-1))*(scrids.sel-1), 8, pos_height, color.new(0,255,0))
 
-			--Blits previews
-			if tmp[scrids.sel].img then
-				tmp[scrids.sel].img:blit(700,84)
+			-- Right panel (fixed size like online)
+			local panel_x, panel_y, panel_w, panel_h = 730, 70, 220, 320
+			draw.fillrect(panel_x, panel_y, panel_w, panel_h, color.new(60,60,60,200))
+			draw.rect(panel_x, panel_y, panel_w, panel_h, color.white)
+			
+			-- Preview box
+			draw.fillrect(760, 85, 160, 160, color.new(40,40,40,255))
+			draw.rect(760, 85, 160, 160, color.shine)
+			
+			-- Load ICON0.PNG from folder if exists
+			if not inside and tmp[scrids.sel] then
+				local icon_path = newpath .. tmp[scrids.sel].name .. "/ICON0.PNG"
+				if files.exists(icon_path) then
+					if not tmp[scrids.sel].icon0 then
+						tmp[scrids.sel].icon0 = image.load(icon_path)
+						if tmp[scrids.sel].icon0 then
+							tmp[scrids.sel].icon0:resize(128, 128)
+						end
+					end
+					if tmp[scrids.sel].icon0 then
+						local px = 760 + (160 - 128) / 2
+						local py = 85 + (160 - 128) / 2
+						tmp[scrids.sel].icon0:blit(px, py)
+					end
+				end
+			elseif tmp[scrids.sel].img then
+				local img = tmp[scrids.sel].img
+				local img_w, img_h = img:getw(), img:geth()
+				local is_icon0 = tmp[scrids.sel].name and tmp[scrids.sel].name:upper() == "ICON0.PNG"
+				
+				-- Only ICON0 is affected by nostretched setting
+				if is_icon0 then
+					-- ICON0: show based on nostretched setting
+					if tmp.nostretched then
+						-- No Stretched: show original size centered
+						local max_size = 128
+						if img_w > max_size or img_h > max_size then
+							local scale = math.min(max_size / img_w, max_size / img_h)
+							img:resize(math.floor(img_w * scale), math.floor(img_h * scale))
+							img_w, img_h = img:getw(), img:geth()
+						end
+					else
+						-- Full Bubble: fill the preview area
+						local max_size = 150
+						if img_w > max_size or img_h > max_size then
+							local scale = math.min(max_size / img_w, max_size / img_h)
+							img:resize(math.floor(img_w * scale), math.floor(img_h * scale))
+							img_w, img_h = img:getw(), img:geth()
+						end
+					end
+				else
+					-- Other resources: just fit and center in panel
+					local max_size = 150
+					if img_w > max_size or img_h > max_size then
+						local scale = math.min(max_size / img_w, max_size / img_h)
+						img:resize(math.floor(img_w * scale), math.floor(img_h * scale))
+						img_w, img_h = img:getw(), img:geth()
+					end
+				end
+				
+				local px = 760 + (160 - img_w) / 2
+				local py = 85 + (160 - img_h) / 2
+				img:blit(px, py)
+			end
+			
+			-- Info
+			local res_name = (tmp[scrids.sel] and tmp[scrids.sel].name) or ""
+			local res_width = screen.textwidth(res_name)
+			if res_width > 160 then
+				screen.clip(750, 252, 180, 22)
+				xscr_res = screen.print(xscr_res or 750, 255, res_name, 1, color.green, color.gray, __SLEFT, 170)
+				screen.clip()
+			else
+				screen.print(840, 255, res_name, 1, color.green, color.gray, __ACENTER)
+				xscr_res = 750
 			end
 
-			local x1 = screen.print(15,430, BUBBLES_EDIT_BB, 1, color.white, color.blue, __ALEFT)
-			screen.print(15,455, obj.id, 1, color.white, color.blue, __ALEFT)
-			local x2 = screen.print(15,490, obj.title, 1, color.white, color.blue, __ALEFT)
+			-- Bottom panel (same as resources.lua)
+			draw.fillrect(0, 430, 960, 114, color.new(50,50,50,180))
+			screen.print(15, 442, BUBBLES_EDIT_BB, 1, color.white, color.blue, __ALEFT)
+			screen.print(15, 465, obj.id, 1, color.white, color.blue, __ALEFT)
+			
+			local title_text = obj.title or ""
+			local title_width = screen.textwidth(title_text)
+			if title_width > 650 then
+				screen.clip(15, 485, 700, 25)
+				xscr_title = screen.print(xscr_title or 15, 490, title_text, 1, color.white, color.blue, __SLEFT, 690)
+				screen.clip()
+			else
+				screen.print(15, 490, title_text, 1, color.white, color.blue, __ALEFT)
+				xscr_title = 15
+			end
 			
 			if simg then
-				local px = x1
-				if x1 > x2 then px = x1 + 100 else px = x2 + 100 end
-				screen.clip(px,450, 120/2)
+				local px = 840
+				screen.clip(px, 488, 55)
 					simg:center()
-					simg:blit(px,450)
+					simg:blit(px, 488)
 				screen.clip()
 			end
 
 			if inside and (find_png or manual_flag) then
 				screen.print(480,523,BUBBLES_REINSTALL,1.0,color.green,color.gray,__ACENTER)
 
-				--Print Streched
-				screen.print(955,240,"<< L >>",0.9,color.white,color.blue,__ARIGHT)
+				--Print Streched (centered in panel)
+				screen.print(840, 280, "<< L >>", 1, color.white, color.blue, __ACENTER)
 				if tmp.nostretched then
-					screen.print(955,260,SCAN_FULLBUBBLE,1,color.white,color.blue,__ARIGHT)
+					screen.print(840, 300, SCAN_FULLBUBBLE, 1, color.white, color.blue, __ACENTER)
 				else
-					screen.print(955,260,SCAN_BB_NOTSTRETCHED,1,color.white,color.blue,__ARIGHT)
+					screen.print(840, 300, SCAN_BB_NOTSTRETCHED, 1, color.white, color.blue, __ACENTER)
 				end
 
-				--Print Colors
-				screen.print(955,300,"<- ->",0.9,color.white,color.blue,__ARIGHT)
-				draw.fillrect(935,322,18,18, colors[bubble_color])
-				draw.rect(935,322,18,18, color.white)
-				screen.print(922, 322, "("..bubble_color..")", 1, color.white, color.blue, __ARIGHT)
+				--Print Colors (centered)
+				screen.print(840, 325, "<- ->", 1, color.white, color.blue, __ACENTER)
+				draw.fillrect(831, 350, 18, 18, colors[bubble_color])
+				draw.rect(831, 350, 18, 18, color.white)
+				screen.print(855, 350, "("..bubble_color..")", 1, color.white, color.blue, __ALEFT)
 
 			end
 
@@ -1148,10 +1362,10 @@ function bubbles.edit(obj, simg)
 		end
 
 		if inside then
-			screen.print(950,490, SYMBOL_BACK..": "..BUBBLES_GOTOBACK, 1, color.white, color.blue, __ARIGHT)
+			-- No back text when inside
 		else
 			screen.print(480,523, SYMBOL_BACK..": "..BUBBLES_GOTOBACK, 1, color.white, color.blue, __ACENTER)
-			screen.print(950,490, "SELECT: "..STRINGS_RESOURCES_ONLINE, 1, color.white, color.blue, __ARIGHT)
+			screen.print(950,523, "SELECT: "..STRINGS_RESOURCES_ONLINE, 1, color.white, color.blue, __ARIGHT)
 		end
 
 		draw.fillrect(0,516,960,30, 0x64545353)--Down

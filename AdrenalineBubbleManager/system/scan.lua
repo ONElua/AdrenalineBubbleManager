@@ -14,6 +14,25 @@ PSX_IMG = image.load("bubbles/sce_sys_lman/ps1/bg0.png")
 --tmp0.CATEGORY: ISO/CSO UG, PSN EG, HBs MG, PS1 ME, PBOOT.PBP PG 
 scan = {}
 scan.list = {}
+
+local function wrap_text(text, max_width)
+	local lines = {}
+	local words = {}
+	for word in text:gmatch("%S+") do table.insert(words, word) end
+	local current = ""
+	for _, word in ipairs(words) do
+		local test = current == "" and word or current.." "..word
+		if screen.textwidth(test) <= max_width then
+			current = test
+		else
+			if current ~= "" then table.insert(lines, current) end
+			current = word
+		end
+	end
+	if current ~= "" then table.insert(lines, current) end
+	return lines
+end
+
 toinstall = 0
 local pic1,icon0 = nil,nil
 --local crono, clicked = timer.new(), false -- Timer and Oldstate to click actions.
@@ -676,15 +695,26 @@ function scan.show(objedit)
 					local tmp,c = toinstall,0
 					for i=1, scr.maxim do
 						if scan.list[i].inst then
-
 							if back2 then back2:blit(0,0) end
-							screen.print(480,490,STRINGS_BUBBLES_BAR.." ( "..(c+1).." / "..tmp.." )",1,color.white,color.blue, __ACENTER)
-							draw.fillrect(10, 520, 940, 9, color.shine:a(125))
-							draw.fillrect(10,520, ((c+1)*940)/tmp,9,color.new(0,255,0))
-							draw.circle(10,524,8,color.new(0,255,0),30)
-							draw.circle(948,524,8,color.new(0,255,0),30)
+							local full_title = STRINGS_BUBBLES_BAR..": "..(scan.list[i].title or scan.list[i].name)
+							local lines = wrap_text(full_title, 650)
+							local box_w = 700
+							local box_h = 60 + (#lines * 20) + 60
+							local box_x = (960 - box_w) / 2
+							local box_y = 180
+							draw.fillrect(box_x, box_y, box_w, box_h, color.new(105,105,105,230))
+							draw.rect(box_x, box_y, box_w, box_h, color.white)
+							for li, line in ipairs(lines) do
+								screen.print(480, box_y + 10 + (li-1)*20, line, 1, color.white, color.blue, __ACENTER)
+							end
+							local bar_w = 500
+							local bar_x = (960 - bar_w) / 2
+							local bar_y = box_y + 20 + (#lines * 20)
+							local progress = ((c + 1) / tmp) * bar_w
+							draw.fillrect(bar_x, bar_y, bar_w, 16, color.shine:a(125))
+							draw.fillrect(bar_x, bar_y, progress, 16, color.new(0,255,0))
+							screen.print(480, bar_y + 30, (c+1).."/"..tmp, 1, color.white, color.black, __ACENTER)
 							screen.flip()
-
 							bubbles.install(scan.list[i])
 							c+=1
 						end
@@ -738,11 +768,25 @@ function scan.show(objedit)
 						for i=1, scr.maxim do
 							if scan.list[i].inst then
 								if back2 then back2:blit(0,0) end
-								screen.print(480,490,STRINGS_BUBBLES_BAR.." ( "..(c+1).." / "..tmp.." )",1,color.white,color.blue, __ACENTER)
-								draw.fillrect(10, 520, 940, 9, color.shine:a(125))
-								draw.fillrect(10,520, ((c+1)*940)/tmp,9,color.new(0,255,0))
-								draw.circle(10,524,8,color.new(0,255,0),30)
-								draw.circle(948,524,8,color.new(0,255,0),30)
+								-- Progress box
+								local full_title = STRINGS_BUBBLES_BAR..": "..(scan.list[i].title or scan.list[i].name)
+								local lines = wrap_text(full_title, 650)
+								local box_w = 700
+								local box_h = 60 + (#lines * 20) + 60
+								local box_x = (960 - box_w) / 2
+								local box_y = 180
+								draw.fillrect(box_x, box_y, box_w, box_h, color.new(105,105,105,230))
+								draw.rect(box_x, box_y, box_w, box_h, color.white)
+								for li, line in ipairs(lines) do
+									screen.print(480, box_y + 10 + (li-1)*20, line, 1, color.white, color.blue, __ACENTER)
+								end
+								local bar_w = 500
+								local bar_x = (960 - bar_w) / 2
+								local bar_y = box_y + 20 + (#lines * 20)
+								local progress = ((c + 1) / tmp) * bar_w
+								draw.fillrect(bar_x, bar_y, bar_w, 16, color.shine:a(125))
+								draw.fillrect(bar_x, bar_y, progress, 16, color.new(0,255,0))
+								screen.print(480, bar_y + 30, (c+1).."/"..tmp, 1, color.white, color.black, __ACENTER)
 								screen.flip()
 
 								bubbles.install(scan.list[i])

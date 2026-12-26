@@ -493,8 +493,8 @@ function message_wait(message)
 	local w,h = screen.textwidth(titlew,1) + 30,70
 	local x,y = 480 - (w/2), 272 - (h/2)
 
-	draw.fillrect(x,y,w,h,color.shine)
+	draw.fillrect(x,y,w,h,color.new(105,105,105,230))
 	draw.rect(x,y,w,h,color.white)
-		screen.print(480,y+13, titlew,1,color.white,color.black,__ACENTER)
+		screen.print(480,y+13, titlew,1,color.white,color.blue,__ACENTER)
 	screen.flip()
 end

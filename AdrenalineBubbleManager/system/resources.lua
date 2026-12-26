@@ -105,7 +105,7 @@ function bubbles.online(obj, simg)
 	end--not listbubbles
 	onNetGetFile = onNetGetFileOld
 
-	local maxim,xscr1,xscr2,xscr3,sel = 10,25,720,30,1
+	local maxim,xscr1,xscr2,xscr3,xscr_title,sel = 10,25,760,30,15,1
 	--Scrolls
 	if #authors > 0 then
 		for i=1,#authors do
@@ -145,27 +145,31 @@ function bubbles.online(obj, simg)
 	buttons.interval(12,5)
 	while true do
 		buttons.read()
-
+		power.tick(__POWER_TICK_ALL)
 		if back2 then back2:blit(0,0) end
 		if snow then stars.render() end
 
-		screen.print(480,5,STRINGS_RESOURCES_ONLINE,1,color.red, color.shine,__ACENTER)
+		-- Modern header
+		draw.fillrect(0,0,960,35, color.shine)
+		screen.print(480,8,STRINGS_RESOURCES_ONLINE,1,color.white, color.blue,__ACENTER)
 
 		if listbubbles[sel].scroll.maxim > 0 then
 
-			screen.print(950,5,listbubbles[sel].scroll.maxim.."/"..listbubbles.total, 1, color.red, color.shine, __ARIGHT)
-			screen.print(10,5, sel.."/"..#authors, 1, color.yellow:a(200),color.gray, __ALEFT)
+			screen.print(950,8,listbubbles[sel].scroll.maxim.."/"..listbubbles.total, 1, color.yellow, color.gray, __ARIGHT)
+			screen.print(10,8, sel.."/"..#authors, 1, color.yellow, color.gray, __ALEFT)
 
+			-- Author bar
+			draw.fillrect(0,35,960,28, color.new(80,80,80,200))
 			if screen.textwidth("<- "..STRINGS_RESOURCES_AUTHOR.." : "..listbubbles[sel][listbubbles[sel].scroll.sel].author.." ->") > 715 then
-				xscr1 = screen.print(xscr1, 35,STRINGS_RESOURCES_AUTHOR.." : "..listbubbles[sel][listbubbles[sel].scroll.sel].author,1,color.yellow:a(200),color.gray,__SLEFT,700)
+				xscr1 = screen.print(xscr1, 40,STRINGS_RESOURCES_AUTHOR.." : "..listbubbles[sel][listbubbles[sel].scroll.sel].author,1,color.yellow,color.gray,__SLEFT,700)
 			else
-				screen.print(25, 35,"<- "..STRINGS_RESOURCES_AUTHOR.." : "..listbubbles[sel][listbubbles[sel].scroll.sel].author.." ->",1,color.yellow:a(200),color.gray,__ALEFT)
+				screen.print(25, 40,"<- "..STRINGS_RESOURCES_AUTHOR.." : "..listbubbles[sel][listbubbles[sel].scroll.sel].author.." ->",1,color.yellow,color.gray,__ALEFT)
 			end
 
-			local y = 76
+			local y = 80
 			for i=listbubbles[sel].scroll.ini,listbubbles[sel].scroll.lim do
 
-				if i == listbubbles[sel].scroll.sel then draw.fillrect(13,y-4,702,26,color.shine) end
+				if i == listbubbles[sel].scroll.sel then draw.fillrect(10,y-6,710,28,color.shine:a(80)) end
 
 				screen.clip(0,32,710,390)
 					if files.exists(__PATH_RESOURCES..listbubbles[sel][i].id) then colora = color.green else colora = color.white end
@@ -175,10 +179,10 @@ function bubbles.online(obj, simg)
 						if screen.textwidth(listbubbles[sel][i].title) > 600 then
 							xscr3 = screen.print(xscr3, y, listbubbles[sel][i].title, 1, colora, color.gray, __SLEFT, 680)
 						else
-							screen.print(28,y, listbubbles[sel][i].title, 1, colora, color.gray)
+							screen.print(20,y, listbubbles[sel][i].title, 1, colora, color.gray)
 						end
 					else
-						screen.print(28,y, listbubbles[sel][i].title, 1, colora, color.gray)
+						screen.print(20,y, listbubbles[sel][i].title, 1, colora, color.gray)
 					end
 
 					if listbubbles[sel][i].update then screen.print(17,y,'*',1,color.green,color.shine:a(135)) end
@@ -188,37 +192,51 @@ function bubbles.online(obj, simg)
 
 			end--for
 
-			draw.fillrect(720,70, 138,138, color.shine)--210,138, color.shine)
+			-- Right panel
+			draw.fillrect(730,70, 220,320, color.new(60,60,60,200))
+			draw.rect(730,70, 220,320, color.white)
+			
+			-- Preview
+			draw.fillrect(760,85, 160,160, color.new(40,40,40,255))
+			draw.rect(760,85, 160,160, color.shine)
 			if listbubbles[sel][listbubbles[sel].scroll.sel].preview then
-				listbubbles[sel][listbubbles[sel].scroll.sel].preview:blit(700+25,75)
+				local prev = listbubbles[sel][listbubbles[sel].scroll.sel].preview
+				local pw, ph = prev:getw(), prev:geth()
+				local px = 760 + (160 - pw) / 2
+				local py = 85 + (160 - ph) / 2
+				prev:blit(px, py)
 			else
 				if pic_alpha < 255 then
 					pic_alpha += 02
 					if not angle then angle = 0 end
 					angle += 20
 					if angle > 360 then angle = 0 end
-					draw.framearc(790, 140, 20, color.shine:a(125), 0, 360, 20, 30)
-					draw.framearc(790, 140, 20, color.gray:a(200), angle, 90, 20, 30)--gira
+					draw.framearc(840, 165, 25, color.shine:a(125), 0, 360, 20, 30)
+					draw.framearc(840, 165, 25, color.gray:a(200), angle, 90, 20, 30)
 				else
 					pic_alpha = 0
 				end
 			end
 
-			screen.print(915, 125, listbubbles[sel].scroll.sel.."/"..listbubbles[sel].scroll.maxim,1,color.white,color.gray,__ACENTER)
+			screen.print(840, 255, listbubbles[sel].scroll.sel.."/"..listbubbles[sel].scroll.maxim,1,color.white,color.gray,__ACENTER)
 
-			--Blit Info
-			screen.print(700+128, 220, "' "..STRINGS_RESOURCES_ID.." '",1,color.green:a(200),color.gray,__ACENTER)
-			if screen.textwidth(listbubbles[sel][listbubbles[sel].scroll.sel].id or "unk") > 215 then
-				xscr2 = screen.print(xscr2, 240, listbubbles[sel][listbubbles[sel].scroll.sel].id or "unk",1,color.white,color.gray,__SLEFT,205)
+			-- Info
+			screen.print(840, 285, STRINGS_RESOURCES_ID,1,color.green,color.gray,__ACENTER)
+			local id_text = listbubbles[sel][listbubbles[sel].scroll.sel].id or STRINGS_UNKNOWN
+			local id_width = screen.textwidth(id_text)
+			if id_width > 150 then
+				screen.clip(760, 305, 160, 24)
+				xscr2 = screen.print(xscr2, 310, id_text,1,color.white,color.gray,__SLEFT,150)
+				screen.clip()
 			else
-				screen.print(700+128, 240, listbubbles[sel][listbubbles[sel].scroll.sel].id or "unk",1,color.white,color.gray,__ACENTER)
+				screen.print(840, 310, id_text,1,color.white,color.gray,__ACENTER)
 			end
 
-			screen.print(700+128, 280, "' "..STRINGS_RESOURCES_MANUAL.." '",1,color.green:a(200),color.gray,__ACENTER)
+			screen.print(840, 340, STRINGS_RESOURCES_MANUAL,1,color.green,color.gray,__ACENTER)
 			if listbubbles[sel][listbubbles[sel].scroll.sel].manual then
-				screen.print(700+128, 300, STRINGS_OPTION_MSG_YES,1,color.white,color.gray,__ACENTER)
+				screen.print(840, 362, STRINGS_OPTION_MSG_YES,1,color.white,color.gray,__ACENTER)
 			else
-				screen.print(700+128, 300, STRINGS_OPTION_MSG_NO,1,color.white,color.gray,__ACENTER)
+				screen.print(840, 362, STRINGS_OPTION_MSG_NO,1,color.white,color.gray,__ACENTER)
 			end
 
 			--Bar Scroll
@@ -231,20 +249,31 @@ function bubbles.online(obj, simg)
 			screen.print(480,230, mge, 1, color.white, color.red, __ACENTER)
 		end
 
-		local x1 = screen.print(15,430, BUBBLES_EDIT_BB, 1, color.white, color.blue, __ALEFT)
-			screen.print(15,455, obj.id, 1, color.white, color.blue, __ALEFT)
-		local x2 = screen.print(15,490, obj.title, 1, color.white, color.blue, __ALEFT)
+		-- Bubble info panel (extends to bottom)
+		draw.fillrect(0,430,960,114, color.new(50,50,50,180))
+
+		screen.print(15,442, BUBBLES_EDIT_BB, 1, color.white, color.blue, __ALEFT)
+		screen.print(15,465, obj.id, 1, color.white, color.blue, __ALEFT)
+
+		local title_text = obj.title or ""
+		local title_width = screen.textwidth(title_text)
+		if title_width > 650 then
+			screen.clip(15, 485, 700, 25)
+			xscr_title = screen.print(xscr_title, 490, title_text, 1, color.white, color.blue, __SLEFT, 690)
+			screen.clip()
+		else
+			screen.print(15, 490, title_text, 1, color.white, color.blue, __ALEFT)
+			xscr_title = 15
+		end
 
 		if simg then
-			local px = x1
-			if x1 > x2 then px = x1 + 100 else px = x2 + 100 end
-			screen.clip(px,450, 120/2)
+			local px = 840
+			screen.clip(px,488, 55)
 				simg:center()
-				simg:blit(px,450)
+				simg:blit(px,488)
 			screen.clip()
 		end
-		screen.print(480,523, SYMBOL_BACK..": "..BUBBLES_GOTOBACK, 1, color.white, color.blue, __ACENTER)
-		draw.fillrect(0,516,960,30, 0x64545353)--Down
+		screen.print(480,520, SYMBOL_BACK..": "..BUBBLES_GOTOBACK, 1, color.white, color.blue, __ACENTER)
 
 		screen.flip()
 
@@ -300,13 +329,13 @@ function bubbles.online(obj, simg)
 			end
 
 			if buttons.up or buttons.analogly < -60 then
-				if listbubbles[sel].scroll:up() then xscr2,xscr3 = 720,30
+				if listbubbles[sel].scroll:up() then xscr2,xscr3 = 760,30
 					pic_alpha = 0
 					
 				end
 			end
 			if buttons.down or buttons.analogly > 60 then
-				if listbubbles[sel].scroll:down() then xscr2,xscr3 = 720,30
+				if listbubbles[sel].scroll:down() then xscr2,xscr3 = 760,30
 					pic_alpha = 0
 					
 				end
