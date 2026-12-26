@@ -774,7 +774,7 @@ function bubbles.settings()
 							for i=1,scan.len do
 								scan.list[i].install,scan.list[i].state = "a",false
 								for j=1,bubbles.len do
-									if scan.list[i].path:lower() == bubbles.list[j].iso:lower() then
+									if bubbles.list[j].iso and scan.list[i].path:lower() == bubbles.list[j].iso:lower() then
 										scan.list[i].install,scan.list[i].state = "b",true
 										break
 									end
@@ -852,7 +852,7 @@ function bubbles.settings()
 							for i=1,scan.len do
 								scan.list[i].install,scan.list[i].state = "a",false
 								for j=1,bubbles.len do
-									if scan.list[i].path:lower() == bubbles.list[j].iso:lower() then
+									if bubbles.list[j].iso and scan.list[i].path:lower() == bubbles.list[j].iso:lower() then
 										scan.list[i].install,scan.list[i].state = "b",true
 										break
 									end
@@ -903,7 +903,7 @@ function bubbles.settings()
 								for i=1,scan.len do
 									scan.list[i].install,scan.list[i].state = "a",false
 									for j=1,bubbles.len do
-										if scan.list[i].path:lower() == bubbles.list[j].iso:lower() then
+										if bubbles.list[j].iso and scan.list[i].path:lower() == bubbles.list[j].iso:lower() then
 											scan.list[i].install,scan.list[i].state = "b",true
 											break
 										end

@@ -198,7 +198,7 @@ function insert(tmp_sfo,obj,device,official,ext)
 	local install,state,orig = "a",false,false
 
 	for i=1,bubbles.len do
-		if obj.path:lower() == bubbles.list[i].iso:lower() then
+		if bubbles.list[i].iso and obj.path:lower() == bubbles.list[i].iso:lower() then
 			install,state = "b",true
 			break
 		end
