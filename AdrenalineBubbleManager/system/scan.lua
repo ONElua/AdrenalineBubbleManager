@@ -303,6 +303,25 @@ function scan.isos(path,device)
 end
 
 function scan.insertPBP(hand,device)
+	if not hand or not hand.path or not hand.name then
+		local reason = "nil_hand"
+		if not hand then
+			reason = "hand_nil"
+		elseif not hand.path then
+			reason = "missing_path"
+		elseif not hand.name then
+			reason = "missing_name"
+		end
+		scan_debug_log(string.format(
+			"SKIP | kind=PBP | reason=%s | hand=%s | path=%s | name=%s | device=%s",
+			reason,
+			tostring(hand),
+			tostring(hand and hand.path),
+			tostring(hand and hand.name),
+			tostring(device)
+		))
+		return
+	end
 	init_msg(string.format(DEBUG_LOAD_PBP.." %s\n",hand.path))
 	local orig = false
 	if game.exists(hand.name) then orig = true end
@@ -346,11 +365,13 @@ function scan.pbps(path, device, level)
 	local tmp = files.listdirs(path)
 	if tmp and #tmp > 0 then
 		for i=1, #tmp do
-			if files.exists(tmp[i].path.."/EBOOT.PBP") and not files.exists(tmp[i].path.."/CHAPTER5.BIN") then
-				tmp[i].path += "/EBOOT.PBP"
-				scan.insertPBP(tmp[i],device)
-			elseif level == 1 then
-				scan.pbps(tmp[i].path, device, 2)                     -- Recursive only 2 levels
+			if tmp[i] and tmp[i].path then
+				if files.exists(tmp[i].path.."/EBOOT.PBP") and not files.exists(tmp[i].path.."/CHAPTER5.BIN") then
+					tmp[i].path += "/EBOOT.PBP"
+					scan.insertPBP(tmp[i],device)
+				elseif level == 1 then
+					scan.pbps(tmp[i].path, device, 2)                     -- Recursive only 2 levels
+				end
 			end
 		end
 	end
@@ -824,7 +845,8 @@ function submenu_abm.wakefunct()
 		{ text = STRINGS_LANG_OPTION,		desc = STRINGS_DESC_LANG_OPTION },			--10
 		{ text = STRINGS_LANG_DOWNLOAD,		desc = STRINGS_DESC_LANG_DOWNLOAD },		--10
 
-		{ text = STRINGS_RESTORE_ADR,		desc = STRINGS_DESC_RESTORE_ADR },			--11
+		{ text = STRINGS_PIC0_OVERLAY,		desc = STRINGS_DESC_PIC0_OVERLAY },		--11
+		{ text = STRINGS_RESTORE_ADR,		desc = STRINGS_DESC_RESTORE_ADR },			--12
     }
 	submenu_abm.scroll = newScroll(submenu_abm.options, #submenu_abm.options)
 end
@@ -862,6 +884,7 @@ function submenu_abm.run(obj)
 			ini.write(__PATHINI,"check_adr","check_adr",__CHECKADR)
 			ini.write(__PATHINI,"update","update",__UPDATE)		        --Save __CHECKADR
 			ini.write(__PATHINI,"lang","lang",__LANG_CUSTOM)			--Save __LANG_CUSTOM
+			ini.write(__PATHINI,"pic0","overlay",__PIC0_OVERLAY)		--Save __PIC0_OVERLAY
 
 			if __LANG_CUSTOM == 1 then
 				if files.exists("ux0:data/ABM/lang/"..__LANG..".txt") then dofile("ux0:data/ABM/lang/"..__LANG..".txt")	end
@@ -976,6 +999,10 @@ function submenu_abm.draw(obj)
 				if __LANG_CUSTOM == 1 then __LANG_CUSTOM,_lang = 0,STRINGS_LANG_DEFAULT
 				else __LANG_CUSTOM,_lang = 1,STRINGS_LANG_CUSTOM end
 
+			elseif submenu_abm.scroll.sel == 12 then--PIC0 Overlay
+				if __PIC0_OVERLAY == 1 then __PIC0_OVERLAY,_pic0 = 0,STRINGS_OPTION_MSG_NO
+				else __PIC0_OVERLAY,_pic0 = 1,STRINGS_OPTION_MSG_YES end
+
 			end
 
 			_save = true
@@ -985,7 +1012,7 @@ function submenu_abm.draw(obj)
 		if buttons.accept and submenu_abm.scroll.sel == 11 then
 			download_langs()
 		end
-		if buttons.accept and submenu_abm.scroll.sel == 12 then
+		if buttons.accept and submenu_abm.scroll.sel == 13 then
 			restore_adr()
 		end
 
@@ -1028,6 +1055,8 @@ function submenu_abm.draw(obj)
 			elseif i==11 then
 				screen.print(780, h, string.format(SCAN_PRESS_CONFIRM, SYMBOL_BACK2), 1, sel_color, color.blue, __ARIGHT)
 			elseif i==12 then
+				screen.print(780, h, _pic0, 1, sel_color, color.blue, __ARIGHT)
+			elseif i==13 then
 				screen.print(780, h, string.format(SCAN_PRESS_CONFIRM, SYMBOL_BACK2), 1, sel_color, color.blue, __ARIGHT)
 			end
 
