@@ -91,14 +91,20 @@ local function detectAdrenaline(installed)
 		return "theflow", "theflow-menu-label-fix-legacy"
 	elseif matchesSignature(installed, __ADR_SIGNATURE_ISAGECOMPAT) then
 		return "isage", "isage-isagecompat"
+	elseif matchesSignature(installed, __ADR_SIGNATURE_ISAGECOMPAT_810) then
+		return "isage-8.1.0", "isage-isagecompat-8.1.0"
 	elseif matchesSignature(installed, __ADR_SIGNATURE_THEFLOW_V7) then
 		return "theflow", "theflow-v7"
 	elseif matchesSignature(installed, __ADR_SIGNATURE_ISAGE_802) then
 		return "isage", "isage-v8.0.2"
+	elseif matchesSignature(installed, __ADR_SIGNATURE_ISAGE_810) then
+		return "isage-8.1.0", "isage-v8.1.0"
 	elseif matchesKnownCore(installed, __ADR_KNOWN_THEFLOW_CORE) then
 		return "theflow", "theflow-incomplete"
 	elseif matchesKnownCore(installed, __ADR_KNOWN_ISAGE_CORE) then
 		return "isage", "isage-incomplete"
+	elseif matchesKnownCore(installed, __ADR_KNOWN_ISAGE_810_CORE) then
+		return "isage-8.1.0", "isage-incomplete-8.1.0"
 	end
 	return nil, "unsupported"
 end
@@ -114,6 +120,10 @@ elseif ADRENALINE_FAMILY == "isage" then
 	STRINGS_RESTORE_ADR = "Restore Adrenaline 8.0.2"
 	STRINGS_DESC_RESTORE_ADR = "Reinstall the original isage Adrenaline 8.0.2 modules"
 	STRINGS_RESTART_ADR = "Adrenaline 8.0.2 has been restored, a reboot is needed"
+elseif ADRENALINE_FAMILY == "isage-8.1.0" then
+	STRINGS_RESTORE_ADR = "Restore Adrenaline 8.1.0"
+	STRINGS_DESC_RESTORE_ADR = "Reinstall the original isage Adrenaline 8.1.0 modules"
+	STRINGS_RESTART_ADR = "Adrenaline 8.1.0 has been restored, a reboot is needed"
 end
 
 local target_source = nil
@@ -128,6 +138,10 @@ elseif ADRENALINE_FAMILY == "isage" then
 	target_source = "modules/sce_module_abm_8.0.2/"
 	target_signature = __ADR_SIGNATURE_ISAGECOMPAT
 	ADRENALINE_RESTORE_SOURCE = "bubbles/restore_adrenaline_8.0.2/sce_module/"
+elseif ADRENALINE_FAMILY == "isage-8.1.0" then
+	target_source = "modules/sce_module_abm_8.1.0/"
+	target_signature = __ADR_SIGNATURE_ISAGECOMPAT_810
+	ADRENALINE_RESTORE_SOURCE = "bubbles/restore_adrenaline_8.1.0/sce_module/"
 end
 
 MODULES = nil

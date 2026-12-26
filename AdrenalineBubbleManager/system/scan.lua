@@ -224,8 +224,8 @@ function insert(tmp_sfo,obj,device,official,ext)
 	table.insert(scan.list, entry)
 end
 
--- isage 8.0.2 + ABM (firma ISAGECOMPAT)
-local allow_zso_dax = (ADRENALINE_FAMILY == "isage" and ADRENALINE_STATE == "isage-isagecompat")
+-- isage 8.0.2 / 8.1.0 + ABM (firma ISAGECOMPAT)
+local allow_zso_dax = (ADRENALINE_STATE == "isage-isagecompat" or ADRENALINE_STATE == "isage-isagecompat-8.1.0")
 function scan.insertCISO(hand, device)
 	init_msg(string.format(DEBUG_LOAD_CISO.." %s\n", hand.path))
 
