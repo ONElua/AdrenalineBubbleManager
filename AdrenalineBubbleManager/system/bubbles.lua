@@ -212,10 +212,28 @@ function bubbles.install(src)
 	end
 
 	------------------------------pic0 (boot) & bg0
+	local pic0_img = nil
+	local pic1_img = nil
+	local has_pic0 = false
+	local has_pic1 = false
+	
 	if src.setpack == STRINGS_PSP_PSX_BUBBLES or src.orig then
-		if src.type == "ME" then timg = PSX_IMG	 else timg = PSP_IMG	 end
+		-- R activated: use special PSP/PSX images
+		if src.type == "ME" then timg = PSX_IMG else timg = PSP_IMG end
 	else
-		timg = game.getpic1(src.path)
+		-- Normal mode: check both PIC0 and PIC1
+		pic0_img = game.getpic0(src.path)
+		pic1_img = game.getpic1(src.path)
+		has_pic0 = pic0_img and pic0_img:getrealw() > 0 and pic0_img:getrealh() > 0
+		has_pic1 = pic1_img and pic1_img:getrealw() > 0 and pic1_img:getrealh() > 0
+		
+		if has_pic1 then
+			timg = pic1_img
+		elseif has_pic0 then
+			timg = pic0_img
+		else
+			timg = nil
+		end
 	end
 
 	--boot
@@ -255,13 +273,9 @@ function bubbles.install(src)
 	else
 		if timg then
 			timg:reset()
-			-- Overlay PIC0 on top of PIC1 when the Extra Settings option is enabled
-			-- Only used if the game has a valid PIC0 image (width and height > 0)
-			local pic0 = nil
-			if __PIC0_OVERLAY == 1 then
-				pic0 = game.getpic0(src.path)
-			end
-			if pic0 and pic0:getrealw() > 0 and pic0:getrealh() > 0 then
+			if has_pic0 and has_pic1 and __PIC0_OVERLAY == 1 then
+				-- Both PIC0 and PIC1 exist with overlay enabled
+				local pic0 = pic0_img
 				-- Interactive PIC0 positioning screen
 				local bg = timg:copyscale(960, 544)
 				local base_w, base_h = pic0:getrealw(), pic0:getrealh()
