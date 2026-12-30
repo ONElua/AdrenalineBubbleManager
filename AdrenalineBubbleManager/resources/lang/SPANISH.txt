@@ -219,3 +219,5 @@ STRINGS_PIC0_CANCEL = "Cancelar"
 STRINGS_UNKNOWN = "Desconocido"
 
 STRINGS_DELETING = "Eliminando: "
+
+STRINGS_BOOTBIN_ERROR = "[!] Empty path in boot.bin"

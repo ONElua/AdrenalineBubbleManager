@@ -112,16 +112,14 @@ end
 local installed_modules = readAdrenalineModuleCrcs()
 ADRENALINE_FAMILY, ADRENALINE_STATE = detectAdrenaline(installed_modules)
 
+STRINGS_RESTORE_ADR = "Restore Adrenaline"
 if ADRENALINE_FAMILY == "theflow" then
-	STRINGS_RESTORE_ADR = "Restore Adrenaline v7"
 	STRINGS_DESC_RESTORE_ADR = "Reinstall the original TheOfficialFloW Adrenaline v7 modules"
 	STRINGS_RESTART_ADR = "Adrenaline v7 has been restored, a reboot is needed"
 elseif ADRENALINE_FAMILY == "isage" then
-	STRINGS_RESTORE_ADR = "Restore Adrenaline 8.0.2"
 	STRINGS_DESC_RESTORE_ADR = "Reinstall the original isage Adrenaline 8.0.2 modules"
 	STRINGS_RESTART_ADR = "Adrenaline 8.0.2 has been restored, a reboot is needed"
 elseif ADRENALINE_FAMILY == "isage-8.1.0" then
-	STRINGS_RESTORE_ADR = "Restore Adrenaline 8.1.0"
 	STRINGS_DESC_RESTORE_ADR = "Reinstall the original isage Adrenaline 8.1.0 modules"
 	STRINGS_RESTART_ADR = "Adrenaline 8.1.0 has been restored, a reboot is needed"
 end

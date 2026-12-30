@@ -87,13 +87,15 @@ colors = {
 
 -- Debug utilities :D
 debug_print={}
-function init_msg(msg)
-	table.insert(debug_print,msg)
+debug_colors={}
+function init_msg(msg, col)
+	table.insert(debug_print, msg)
+	table.insert(debug_colors, col or color.white)
 	if back2 then back2:blit(0,0) end
 	local y=30
 	if #debug_print<=20 then I=1 else I=#debug_print-19 end 
 	for i=I, #debug_print do
-		screen.print(10,y,debug_print[i],1)
+		screen.print(10,y,debug_print[i],1, debug_colors[i])
 		y+=25
 	end
 	screen.flip()
@@ -121,6 +123,15 @@ _color = __COLOR
 _lang = __LANG_CUSTOM
 if __CHECKADR == 1 then _adr = STRINGS_OPTION_MSG_YES else _adr = STRINGS_OPTION_MSG_NO end
 if __PIC0_OVERLAY == 1 then _pic0 = STRINGS_OPTION_MSG_YES else _pic0 = STRINGS_OPTION_MSG_NO end
+
+-- Restore version selection (1=v7, 2=8.0.2, 3=8.1.0)
+_restore_ver = 1
+_restore_versions = {"v7", "8.0.2", "8.1.0"}
+_restore_sources = {
+	"bubbles/restore_adrenaline_v7/sce_module/",
+	"bubbles/restore_adrenaline_8.0.2/sce_module/",
+	"bubbles/restore_adrenaline_8.1.0/sce_module/",
+}
 if __UPDATE == 1 then _update = STRINGS_OPTION_MSG_YES else _update = STRINGS_OPTION_MSG_NO end
 if __SET == 0 then setpack = STRINGS_OPTION_MSG_NO else setpack = STRINGS_PSP_PSX_BUBBLES end
 if __8PNG == 1 then _png = STRINGS_OPTION_MSG_YES else _png = STRINGS_OPTION_MSG_NO end

@@ -10,6 +10,15 @@
 
 bubbles = {}
 bubbles.len, dels, total_empty = 0,0,0
+
+-- Debug log for bubbles
+local function bubbles_log(msg)
+	local fp = io.open("ux0:data/ABM/bubbles_log.txt", "a")
+	if fp then
+		fp:write(msg .. "\n")
+		fp:close()
+	end
+end
 local crono2, click = timer.new(), false -- Timer and Oldstate to click actions.
 
 
@@ -30,6 +39,12 @@ local function readSfoTitle(sfo_path)
 end
 
 function bubbles.scan()
+	files.mkdir("ux0:data/ABM/")
+	local fp_log = io.open("ux0:data/ABM/bubbles_log.txt", "w")
+	if fp_log then
+		fp_log:write("=== bubbles.scan() " .. os.date("%Y-%m-%d %H:%M:%S") .. " ===\n")
+		fp_log:close()
+	end
 
 	--id, type, version, dev, path, title
 	local list = game.list(__GAME_LIST_APP)
@@ -117,9 +132,16 @@ function bubbles.scan()
 				else
 					fp:seek("set",0x20)
 				end
-				bubbles.list[i].iso = fp:read()
+				bubbles.list[i].iso = fp:read() or ""
 
-				if files.exists(bubbles.list[i].iso) then bubbles.list[i].exist = true
+				if bubbles.list[i].iso == "" then
+					bubbles.list[i].title = STRINGS_BOOTBIN_ERROR or "[!] Boot.bin error"
+					bubbles.list[i].exist = false
+					bubbles_log("ERROR: " .. bubbles.list[i].id .. " - boot.bin path empty")
+					init_msg("[!] " .. bubbles.list[i].id .. " - empty path", color.yellow)
+					total_empty += 1
+				elseif files.exists(bubbles.list[i].iso) then
+					bubbles.list[i].exist = true
 				else
 					bubbles.list[i].exist = false
 					total_empty += 1

@@ -948,6 +948,8 @@ end
 
 function restore_adr()
 	if game.exists("PSPEMUCFW") and files.exists(ADRENALINE) and files.exists(ADRENALINE.."/eboot.bin") and files.exists(ADRENALINE.."/eboot.pbp") then
+		-- Use selected restore version
+		ADRENALINE_RESTORE_SOURCE = _restore_sources[_restore_ver]
 		if not restoreAdrenalineModules() then
 			os.dialog(ADRENALINE_UNSUPPORTED)
 			return
@@ -1047,6 +1049,12 @@ function submenu_abm.draw(obj)
 				if __PIC0_OVERLAY == 1 then __PIC0_OVERLAY,_pic0 = 0,STRINGS_OPTION_MSG_NO
 				else __PIC0_OVERLAY,_pic0 = 1,STRINGS_OPTION_MSG_YES end
 
+			elseif submenu_abm.scroll.sel == 13 then--Restore version
+				if buttons.right then _restore_ver += 1 end
+				if buttons.left then _restore_ver -= 1 end
+				if _restore_ver > 3 then _restore_ver = 1 end
+				if _restore_ver < 1 then _restore_ver = 3 end
+
 			end
 
 			_save = true
@@ -1101,7 +1109,7 @@ function submenu_abm.draw(obj)
 			elseif i==12 then
 				screen.print(780, h, _pic0, 1, sel_color, color.blue, __ARIGHT)
 			elseif i==13 then
-				screen.print(780, h, string.format(SCAN_PRESS_CONFIRM, SYMBOL_BACK2), 1, sel_color, color.blue, __ARIGHT)
+				screen.print(780, h, "< " .. _restore_versions[_restore_ver] .. " >", 1, sel_color, color.blue, __ARIGHT)
 			end
 
 			h += 30
